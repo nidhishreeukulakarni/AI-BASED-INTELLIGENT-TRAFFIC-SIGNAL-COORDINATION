@@ -1,0 +1,43 @@
+"""
+config.py - All shared constants for the Adaptive Traffic Light project.
+
+Keeping every number in ONE file means you can explain (and tweak) the
+whole simulation from here without hunting through the code.
+Units: pixels (px), seconds (s). Speeds are px/s.
+"""
+
+# ------------------------------------------------------------------ window
+SIM_W, SIM_H = 960, 720          # simulation area (left side of the window)
+WIN_W, WIN_H = 1280, 720         # full window (simulation + dashboard)
+
+# ------------------------------------------------------------ road layout
+CY = 360                         # y-coordinate of the main (horizontal) road
+JUNCTION_X = [220, 500, 780]     # x-coordinates of junction 1, 2, 3
+NUM_JUNCTIONS = len(JUNCTION_X)
+ROAD_HALF = 30                   # half road width (road = 60 px, 2 lanes)
+LANE_OFFSET = 15                 # distance of a lane centre from road centre
+STOP_OFFSET = ROAD_HALF + 8      # stop line distance from junction centre
+APPROACH_ZONE = 420.0            # vehicles this close to a stop line are "at the junction"
+EMERGENCY_RANGE = 350.0          # distance at which an ambulance is detected
+
+# ------------------------------------------------------------ simulation
+DT = 1.0 / 30.0                  # simulation time step (s)
+DEFAULT_SEED = 42                # same seed => same traffic in both modes (fair comparison)
+
+# --------------------------------------------------------------- vehicles
+V_MIN, V_MAX = 70.0, 90.0        # each vehicle gets a random top speed in this range
+ACCEL = 90.0                     # acceleration (px/s^2)
+COMFORT_DECEL = 150.0            # braking used to plan stops (px/s^2)
+HARD_DECEL = 400.0               # maximum braking (px/s^2)
+MIN_GAP = 6.0                    # bumper-to-bumper gap in a queue (px)
+VEH_LEN = 22.0
+EMERGENCY_LEN = 30.0
+WAIT_SPEED = 10.0                # speed below this => vehicle is "waiting"
+MOVING_SPEED = 30.0              # speed above this => vehicle is "moving" again
+SPAWN_MARGIN = 200.0             # vehicles are created this far outside the screen
+
+# ---------------------------------------------------------------- signals
+YELLOW_TIME = 3.0
+ALL_RED_TIME = 1.0
+FIXED_GREEN = 30.0               # Traditional mode: fixed green for each phase
+MIN_GREEN = 10.0                 # AI mode: shortest allowed green
