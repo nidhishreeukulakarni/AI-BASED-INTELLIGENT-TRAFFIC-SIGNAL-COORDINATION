@@ -95,3 +95,26 @@ class FuzzyGreenTimeController:
                 fired.append((f"IF queue={q_name} AND wait={w_name} THEN green={out_name}", s))
                 strength[out_name] = max(strength[out_name], s)
         fired.sort(key=lambda r: -r[1])
+
+        # 4. defuzzification - centroid of the clipped, aggregated output shape
+        num = den = 0.0
+        for z in self.universe:
+            mu = 0.0
+            for name, s in strength.items():
+                if s > 0:
+                    mu = max(mu, min(s, trapezoid(z, *OUT_SETS[name])))
+            num += z * mu
+            den += mu
+        green = num / den if den > 0 else C.FIXED_GREEN
+        green = max(C.MIN_GREEN, min(C.MAX_GREEN, green))
+
+        info = {"queue": queue, "wait": wait, "mu_queue": mu_q, "mu_wait": mu_w,
+                "fired": fired, "strength": strength, "green": green}
+        return green, info
+
+
+if __name__ == "__main__":      # quick self-test: python fuzzy_logic.py
+    f = FuzzyGreenTimeController()
+    for q, w in [(0, 0), (3, 5), (8, 20), (14, 30), (22, 40), (30, 60)]:
+        g, _ = f.compute(q, w)
+        print(f"queue={q:>2}  wait={w:>2}s  ->  green = {g:5.1f} s")
