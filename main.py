@@ -58,6 +58,62 @@ def draw_panel(screen, fonts, sim, paused, speed, results):
     ctl = sim.controller
     wave = sim.mode == "Coordinated"
     col = LIGHTS["green" if wave else "red"]
+    pygame.draw.rect(screen, (20, 24, 34), (C.SIM_W, 0, C.WIN_W - C.SIM_W, C.WIN_H))
+    text(screen, fonts, "Green Wave Coordination", x, 10, ACCENT, "b")
+    text(screen, fonts, "COORDINATED" if wave else "INDEPENDENT signals", x, 38, col, "b")
+    text(screen, fonts, f"Green Wave: {'ON' if wave else 'OFF'}   "
+         f"Fuzzy: {'ON' if ctl.use_fuzzy else 'OFF'}", x, 66, col)
+    text(screen, fonts, f"Traffic: {C.LEVELS[sim.level][0]}  {speed}x  "
+         f"{'PAUSED' if paused else ''}", x, 84)
+    for i, row in enumerate((f"Sim time         {sim.time:7.0f} s",
+                             f"Avg waiting      {sim.avg_wait():7.1f} s",
+                             f"Stops/vehicle    {sim.stops_per_vehicle():7.2f}",
+                             f"Main-road stops  {sim.main_stops_per_vehicle():7.2f}",
+                             f"Throughput       {sim.finished:7d} veh")):
+        text(screen, fonts, row, x, 108 + i * 18)
+
+    text(screen, fonts, "       count queue density", x, 204, GREY)
+    for j in range(C.NUM_JUNCTIONS):
+        n = sim.count_at(j)
+        q = sim.queue_of(j, "EW")[0] + sim.queue_of(j, "NS")[0]
+        level, c = (("Low", "green") if n < 8 else
+                    ("Medium", "yellow") if n < 16 else ("High", "red"))
+        text(screen, fonts, f"J{j + 1}     {n:5d} {q:5d}", x, 222 + j * 18)
+        text(screen, fonts, level, x + 170, 222 + j * 18, LIGHTS[c])
+
+    text(screen, fonts, "MAIN-ROAD GREEN, NEXT 60 s", x, 284, GREY)
+    for j, jn in enumerate(ctl.junctions):
+        y = 306 + j * 22
+        text(screen, fonts, f"J{j + 1}", x, y)
+        for t in range(60):
+            on = (ctl.time + t - jn.offset) % CYCLE < jn.main_green
+            pygame.draw.rect(screen, LIGHTS["green"] if on else (90, 40, 45),
+                             (x + 30 + t * 4, y, 4, 15))
+    text(screen, fonts, f"cycle {CYCLE:.0f}s, travel J to J {C.TRAVEL_TIME[0]:.1f}s", x, 374, GREY)
+    for j, jn in enumerate(ctl.junctions):
+        text(screen, fonts, f"J{j + 1} green split: main {jn.main_green:.0f}s / cross "
+             f"{CYCLE - 8 - jn.main_green:.0f}s", x, 396 + j * 18)
+
+    text(screen, fonts, "COMPARISON (600 s, same traffic)", x, 460, GREY)
+    if results:
+        text(screen, fonts, "           wait stops main  out", x, 482, GREY)
+        for i, (name, r) in enumerate(results.items()):
+            text(screen, fonts, f"{name:<11}{r[0]:4.1f} {r[1]:5.2f} {r[2]:4.2f} {r[3]:4d}",
+                 x, 502 + i * 20)
+    else:
+        text(screen, fonts, "Press C to run the comparison", x, 482)
+
+    for i, row in enumerate(("M: mode  F: fuzzy  C: compare",
+                             "1/2/3: light/moderate/heavy",
+                             "SPACE: pause      UP/DOWN: speed",
+                             "R: reset          ESC: quit")):
+        text(screen, fonts, row, x, 632 + i * 20, GREY)
+
+
+def main():
+    pygame.init()
+    screen = pygame.display.set_mode((C.WIN_W, C.WIN_H), pygame.SCALED | pygame.RESIZABLE)
+    pygame.display.set_caption("Intelligent Signal Coordination using Green Wave")
             elif e.key == pygame.K_UP:
                 speed = min(8, speed * 2)
             elif e.key == pygame.K_DOWN:
