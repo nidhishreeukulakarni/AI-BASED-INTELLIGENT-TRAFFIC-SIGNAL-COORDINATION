@@ -68,3 +68,49 @@ class Simulation:
         return not any(v.rect().colliderect(box) for v in self.vehicles())
 
     def step(self, dt=C.DT):
+        self.time += dt
+        self._spawn(dt)
+        self.controller.update(dt, self.queue_of, self.box_clear)
+        queued = sum(len(b) for b in self.backlog.values())
+        for lane in self.lanes.values():
+            leader = None
+            for v in lane:
+                before, stops = v.total_wait, v.stops
+                v.update(dt, leader, self.controller.signal)
+                self.total_wait += v.total_wait - before
+                queued += v.waiting
+                self.stops += v.stops - stops
+                if v.axis == "EW":
+                    self.main_stops += v.stops - stops
+                leader = v
+            while lane and lane[0].s > lane[0].end:
+                lane.pop(0)
+                self.finished += 1
+        self.queue_sum += queued
+        self.steps += 1
+
+    def avg_wait(self):
+        return self.total_wait / max(1, self.created)
+
+    def stops_per_vehicle(self):
+        return self.stops / max(1, self.created)
+
+    def main_stops_per_vehicle(self):
+        return self.main_stops / max(1, self.main_created)
+
+
+SETUPS = (("Independent", "Independent", False),
+          ("Wave only", "Coordinated", False),
+          ("Wave+Fuzzy", "Coordinated", True))
+
+
+def compare(level, seconds=600):
+    """Run all three set-ups on identical traffic, without graphics."""
+    results = {}
+    for name, mode, fuzzy in SETUPS:
+        sim = Simulation(mode, level, fuzzy=fuzzy)
+        for _ in range(int(seconds / C.DT)):
+            sim.step()
+        results[name] = (sim.avg_wait(), sim.stops_per_vehicle(),
+                         sim.main_stops_per_vehicle(), sim.finished)
+    return results
