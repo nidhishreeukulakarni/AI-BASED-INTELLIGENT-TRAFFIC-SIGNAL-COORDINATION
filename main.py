@@ -114,6 +114,30 @@ def main():
     pygame.init()
     screen = pygame.display.set_mode((C.WIN_W, C.WIN_H), pygame.SCALED | pygame.RESIZABLE)
     pygame.display.set_caption("Intelligent Signal Coordination using Green Wave")
+    fonts = {"s": pygame.font.SysFont("consolas", 15),
+             "b": pygame.font.SysFont("segoeui", 20, bold=True)}
+    clock = pygame.time.Clock()
+    sim = Simulation("Coordinated")
+    paused, speed, results = False, 1, None
+
+    while True:
+        for e in pygame.event.get():
+            if e.type == pygame.QUIT or (e.type == pygame.KEYDOWN and e.key == pygame.K_ESCAPE):
+                pygame.quit()
+                sys.exit()
+            if e.type != pygame.KEYDOWN:
+                continue
+            if e.key == pygame.K_SPACE:
+                paused = not paused
+            elif e.key == pygame.K_m:
+                sim = Simulation("Independent" if sim.mode == "Coordinated" else "Coordinated", sim.level)
+            elif e.key == pygame.K_f:
+                sim = Simulation("Coordinated", sim.level, fuzzy=not sim.controller.use_fuzzy)
+            elif e.key == pygame.K_r:
+                sim = Simulation(sim.mode, sim.level)
+            elif e.key in (pygame.K_1, pygame.K_2, pygame.K_3):
+                sim = Simulation(sim.mode, e.key - pygame.K_0)
+                results = None
             elif e.key == pygame.K_UP:
                 speed = min(8, speed * 2)
             elif e.key == pygame.K_DOWN:
