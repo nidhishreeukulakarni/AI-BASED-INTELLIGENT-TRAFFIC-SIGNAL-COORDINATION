@@ -41,3 +41,31 @@ YELLOW_TIME = 3.0
 ALL_RED_TIME = 1.0
 FIXED_GREEN = 30.0               # Traditional mode: fixed green for each phase
 MIN_GREEN = 10.0                 # AI mode: shortest allowed green
+MAX_GREEN = 60.0                 # AI mode: longest allowed green
+
+# ------------------------------------------------------------- green wave
+WAVE_SPEED = 72.0                # typical cruising speed used to compute travel time
+TRAVEL_TIME = [(JUNCTION_X[i + 1] - JUNCTION_X[i]) / WAVE_SPEED
+               for i in range(NUM_JUNCTIONS - 1)]   # seconds between junctions
+WAVE_CROSS_QUEUE_LIMIT = 12      # do not cut the cross-road green if its queue is bigger
+
+# ----------------------------------------------------------------- demand
+# Average vehicles per second entering each lane at "Moderate" traffic.
+DEMAND = {
+    ("EW", 1): 0.26,    # main road, eastbound
+    ("EW", -1): 0.20,   # main road, westbound
+    ("NS", 1): 0.11,    # cross roads, southbound
+    ("NS", -1): 0.11,   # cross roads, northbound
+}
+LEVELS = {1: ("Light", 0.6), 2: ("Moderate", 1.0), 3: ("Heavy", 1.4)}
+
+CAR_COLORS = [(86, 156, 214), (156, 220, 254), (206, 145, 120), (181, 206, 168),
+              (220, 220, 170), (197, 134, 192), (240, 240, 240), (120, 200, 200)]
+
+
+def stop_line(axis, direction, j):
+    """Coordinate (along the direction of travel) of the stop line of junction j."""
+    if axis == "EW":
+        x = JUNCTION_X[j]
+        return x - STOP_OFFSET if direction == 1 else x + STOP_OFFSET
+    return CY - STOP_OFFSET if direction == 1 else CY + STOP_OFFSET
